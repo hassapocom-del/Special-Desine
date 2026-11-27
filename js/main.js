@@ -6,9 +6,6 @@ toggleMenu.addEventListener("click", (e) => {
   links.classList.toggle("open");
   // Stop Propagation
   e.stopPropagation();
-
-  // Toggle Class "menu-active" On Button
-  toggleMenu.classList.toggle("menu-active");
 });
 // remove nav menu on link click
 const navLinks = document.querySelectorAll(".links a");
@@ -21,6 +18,7 @@ navLinks.forEach((link) => {
     allBullets.forEach((bullet) => {
       if (link.dataset.section === bullet.dataset.section) {
         bullet.classList.add("active");
+        link.classList.add("active");
         localStorage.setItem("active-bullet", e.target.dataset.section);
       }
     });
@@ -35,7 +33,6 @@ document.body.addEventListener("click", (e) => {
     !settingsIcon.contains(e.target)
   ) {
     links.classList.remove("open");
-    toggleMenu.classList.remove("menu-active");
     settingsBox.classList.remove("open");
     settingsI.classList.remove("fa-spin");
   }
@@ -66,7 +63,6 @@ function scrollToSomewhere(elements) {
   elements.forEach((ele) => {
     ele.addEventListener("click", (e) => {
       e.preventDefault();
-
       document.querySelector(e.target.dataset.section).scrollIntoView({
         behavior: "smooth",
       });
@@ -76,6 +72,30 @@ function scrollToSomewhere(elements) {
 
 scrollToSomewhere(allBullets);
 scrollToSomewhere(allLinks);
+const header = document.querySelector(".header-area");
+const headerHeight = header.offsetHeight;
+const navUl = document.querySelector(".links-container .links");
+const sections = document.querySelectorAll("section");
+// On scroll, determine which section is active
+window.addEventListener("scroll", () => {
+  const scrollPos = window.scrollY + headerHeight;
+  let currentSection = null;
+  sections.forEach((section) => {
+    const sectionTop = section.offsetTop;
+    const sectionBottom = sectionTop + section.offsetHeight;
+    if (scrollPos >= sectionTop && scrollPos < sectionBottom) {
+      currentSection = section.getAttribute("class");
+    }
+  });
+  if (currentSection) {
+    allBullets.forEach((bullet) => {
+      bullet.classList.remove("active");
+      if (bullet.dataset.section === "." + currentSection) {
+        bullet.classList.add("active");
+      }
+    });
+  }
+});
 
 // random background image
 const images = ["bg1.jpg", "bg2.jpg", "bg3.jpg", "04.jpg", "05.jpg"];
@@ -99,10 +119,10 @@ startBackgroundInterval();
 
 // open settings box
 const settingsBox = document.querySelector(".settings-box");
-const settingsIcon = document.querySelector(".toggle-settings");
+const IconBox = document.querySelector(".toggle-settings");
 const settingsI = document.querySelector(".toggle-settings i");
 
-settingsIcon.addEventListener("click", () => {
+IconBox.addEventListener("click", () => {
   settingsI.classList.toggle("fa-spin");
   settingsBox.classList.toggle("open");
 });
@@ -133,12 +153,12 @@ if (savedColor !== null) {
   console.log("localStorage of color is empty");
 }
 // stop and start random background
-const randomBackgroundOption = document.querySelectorAll(
+const RBOs = document.querySelectorAll(
   ".random-background span",
 );
-randomBackgroundOption.forEach((option) => {
+RBOs.forEach((option) => {
   option.addEventListener("click", (e) => {
-    e.target.parentElement.querySelectorAll("span").forEach((span) => {
+    RBOs.forEach((span) => {
       span.classList.remove("active");
     });
     e.target.classList.add("active");
@@ -156,7 +176,7 @@ randomBackgroundOption.forEach((option) => {
 // check if background option is active in local storage
 const backgroundOptionSaved = localStorage.getItem("background-option");
 if (backgroundOptionSaved !== null) {
-  randomBackgroundOption.forEach((option) => {
+  RBOs.forEach((option) => {
     option.classList.remove("active");
     if (option.dataset.background === backgroundOptionSaved) {
       option.classList.add("active");
@@ -170,11 +190,11 @@ if (backgroundOptionSaved !== null) {
   }
 }
 // show and hide nav bullets
-const bulletsOption = document.querySelectorAll(".bullets-option span");
+const bulletsOptions = document.querySelectorAll(".bullets-option span");
 const navBullets = document.querySelector(".nav-bullets");
-bulletsOption.forEach((option) => {
+bulletsOptions.forEach((option) => {
   option.addEventListener("click", () => {
-    option.parentElement.querySelectorAll("span").forEach((span) => {
+    bulletsOptions.forEach((span) => {
       span.classList.remove("active");
     });
     option.classList.add("active");
@@ -190,7 +210,7 @@ bulletsOption.forEach((option) => {
 // check if bullets option is active in local storage
 const bulletsOptionSaved = localStorage.getItem("bullets-option");
 if (bulletsOptionSaved !== null) {
-  bulletsOption.forEach((option) => {
+  bulletsOptions.forEach((option) => {
     option.classList.remove("active");
     if (option.dataset.bullets === bulletsOptionSaved) {
       option.classList.add("active");
